@@ -1,0 +1,15 @@
+{
+  "name": "saucedemo-cypress-tests",
+  "version": "1.0.0",
+  "description": "Cypress end to end tests for saucedemo.com (Lab Terminal Project Part B)",
+  "scripts": {
+    "test": "cypress run",
+    "test:task1": "cypress run --spec \"cypress/e2e/task1/*.cy.js\"",
+    "test:task2": "cypress run --spec \"cypress/e2e/task2/*.cy.js\"",
+    "open": "cypress open"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "cypress": "^16.6.0"
+  }
+}
