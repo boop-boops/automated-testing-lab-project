@@ -1,6 +1,6 @@
 # Part C: DVWA SQL Injection (High security)
 
-All of this was done on my own local DVWA (Docker image `vulnerables/web-dvwa`, DVWA v1.10) at `http://localhost`, logged in as `admin`, with DVWA Security set to **High**. Nothing was tried on any other system.
+Done on a local DVWA (Docker image `vulnerables/web-dvwa`, v1.10) at `http://localhost`, logged in as admin, with DVWA Security set to High.
 
 Screenshots are in the `screenshots/` folder. The cracking script is `crack_md5.py`.
 
@@ -18,11 +18,9 @@ So the input reaches the query through the session, not through the request of t
 
 How it is different from the other levels:
 
-| Level | How the ID is sent | Query | Errors |
-|---|---|---|---|
-| Low | GET parameter in the URL from a text box | `user_id = '$id'` | Full MySQL error is shown |
-| Medium | POST from a dropdown | `user_id = $id` (no quotes) with `mysqli_real_escape_string()` | MySQL error is shown |
-| High | POST from a separate popup page, stored in the session | `user_id = '$id' LIMIT 1` | Only "Something went wrong." |
+- Low: the ID comes from a text box as a GET parameter, it is put in quotes, and the full MySQL error is shown.
+- Medium: the ID comes from a dropdown by POST, it has no quotes but goes through `mysqli_real_escape_string()`, and the MySQL error is still shown.
+- High: the ID comes from a separate popup page by POST and is stored in the session, it is put in quotes with `LIMIT 1`, and only "Something went wrong." is shown.
 
 Screenshots: `C1-sqli-page-high.png`, `C1-session-input-popup.png`, `C1-view-source-high.png`
 
@@ -35,7 +33,7 @@ Every query below was typed in the popup and then the main SQL Injection page wa
 | 1 | 2 | `1` | Normal input shows one row (admin admin), the baseline |
 | 2 | 2 | `1'` | Page only shows "Something went wrong.", so the quote breaks the query |
 | 3 | 2 | `1' AND 1=1#` | Always true: the admin row is shown |
-| 4 | 2 | `1' AND 1=2#` | Always false: nothing is shown, so my condition is run by the database |
+| 4 | 2 | `1' AND 1=2#` | Always false: nothing is shown, so the condition is run by the database |
 | 5 | 2 | `1' AND 1=1-- ` (space after the dashes) | Works the same as `#` |
 | 6 | 2 | `1' AND 1=1--` (no space) | "Something went wrong.", the `--` comment needs a space |
 | 7 | 3 | `1' ORDER BY 10#` | Error, so fewer than 10 columns |
@@ -53,24 +51,22 @@ Every query below was typed in the popup and then the main SQL Injection page wa
 
 ## Stage 2: Confirm injectability
 
-The quote probe (`1'`) gives "Something went wrong." This shows the quote breaks the SQL, but it does not show any database error. To confirm it without relying on errors, I used a boolean test. `1' AND 1=1#` shows the admin row and `1' AND 1=2#` shows nothing. The only difference is the condition, so the database is running my input.
+`1'` gives "Something went wrong.", so the quote breaks the query, but no database error is shown. The boolean test confirms it without errors: `1' AND 1=1#` shows the admin row and `1' AND 1=2#` shows nothing, so the database runs the condition from the input.
 
 Screenshots: `C2-quote-probe.png`, `C2-boolean-true.png`, `C2-boolean-false.png`
 
 ## Stage 3: Column count
 
-Instead of trying UNION with 1, 2, 3 columns one by one, I used `ORDER BY` and halved the range each time. `ORDER BY n` only works if there are at least n columns. 10 failed, 5 failed, 3 failed and 2 worked, so there are 2 columns. Then `UNION SELECT 'col1','col2'` confirmed it.
+`ORDER BY n` only works if the query has at least n columns, so the range was halved instead of trying UNION counts one by one. 10, 5 and 3 failed and 2 worked, so there are 2 columns. `UNION SELECT 'col1','col2'` confirmed it.
 
 Screenshots: `C3-order-by-3.png`, `C3-order-by-2.png`, `C3-union-two-columns.png`
 
 ## Stage 4: Back end
 
-| Item | Value |
-|---|---|
-| DBMS | MariaDB (MySQL compatible) |
-| Version | 10.1.26-MariaDB-0+deb9u1 |
-| Current database | dvwa |
-| Database user | app@localhost |
+- DBMS: MariaDB (MySQL compatible)
+- Version: 10.1.26-MariaDB-0+deb9u1
+- Current database: dvwa
+- Database user: app@localhost
 
 Screenshots: `C4-dbms-version.png`, `C4-database-name.png`
 
@@ -82,7 +78,7 @@ Screenshots: `C5-tables.png`, `C5-users-columns.png`
 
 ## Stage 6: Blind boolean extraction
 
-Here the page only tells me true or false. If the condition is true the normal admin row is shown, and if it is false nothing is shown. The extracted value itself never appears on the page.
+The page only shows true (the admin row) or false (nothing). The value itself never appears on the page.
 
 Length of the admin password hash:
 
@@ -132,7 +128,7 @@ Screenshot: `C7-users-dump.png`
 
 ## Stage 8: Offline cracking
 
-The hashes are 32 hex characters and have no salt, so they are MD5. I cracked them offline with a small dictionary attack in Python (`crack_md5.py`). It takes the MD5 of each word in a list of common passwords and compares it with the dumped hashes.
+The hashes are unsalted MD5 (32 hex characters). They were cracked offline with a small dictionary attack in Python (`crack_md5.py`), which hashes a list of common passwords and compares them with the dump.
 
 | Username | Hash | Password |
 |---|---|---|
@@ -142,7 +138,7 @@ The hashes are 32 hex characters and have no salt, so they are MD5. I cracked th
 | pablo | 0d107d09f5bbe40cade3de5c71e9e9b7 | letmein |
 | smithy | 5f4dcc3b5aa765d61d8327deb882cf99 | password |
 
-All five cracked straight away because they are common words. None of them failed. admin and smithy have the same hash, which already shows they use the same password.
+All five cracked straight away because they are common passwords, so none failed. admin and smithy have the same hash, so they use the same password.
 
 Screenshot: `C8-offline-cracking.png`
 
@@ -152,13 +148,13 @@ Screenshot: `C8-offline-cracking.png`
 At High the ID is entered on a separate page and stored in the session, and the result is shown on another page. This stops simple automated tools that send a payload and read the answer from the same response. For the attack it means every payload has to be submitted in the popup first and then the main page has to be loaded to see the result. It does not fix the problem, because the session value is still put straight into the query.
 
 **2. What is the difference between the comment styles `--` and `#` in SQL? Which one worked here, and why?**
-Both start a comment in MySQL and MariaDB. `#` comments out the rest of the line on its own. `--` only works when it is followed by a space, otherwise it is not treated as a comment. Here `#` worked, and `-- ` worked only with the space after it (`1' AND 1=1--` without the space gave "Something went wrong."). I used `#` because it is easier to type and it also removes the closing quote and the `LIMIT 1` from the query.
+Both start a comment in MySQL and MariaDB. `#` comments out the rest of the line on its own. `--` only works when it is followed by a space, otherwise it is not treated as a comment. Here `#` worked, and `-- ` worked only with the space after it (`1' AND 1=1--` without the space gave "Something went wrong."). `#` is easier to use here and it also removes the closing quote and the `LIMIT 1` from the query.
 
 **3. What does information_schema give you access to, and why is it useful during injection?**
-information_schema is a built in database that stores the details of all databases, tables and columns, including their names and data types. During injection it lets me list the tables and columns of the target database, so I do not have to guess names like `users` or `password`.
+information_schema is a built in database that stores the details of all databases, tables and columns, including their names and data types. During injection it lists the tables and columns of the target database, so names like `users` or `password` do not have to be guessed.
 
 **4. Why is UNION-based injection only possible once you know the exact column count?**
-In a UNION both SELECT statements must return the same number of columns. If the numbers do not match, the database gives an error and no data is returned (here only "Something went wrong."). So I first had to find that the original query returns 2 columns.
+In a UNION both SELECT statements must return the same number of columns. If the numbers do not match, the database gives an error and no data is returned (here only "Something went wrong."). So the column count (2 here) has to be found first.
 
 **5. Why did you need a blind technique at all in Stage 6, if UNION-based extraction was eventually possible in Stage 7?**
 The blind technique works even when the page does not print any data or errors, for example when the output is hidden or only a "found" or "not found" message is shown (like the SQL Injection (Blind) page). It also confirms the injection without depending on what the page prints. In a real application UNION output is often not shown, so boolean extraction is the method that still works.

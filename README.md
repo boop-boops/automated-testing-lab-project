@@ -1,23 +1,27 @@
 # Automated Software Testing: Lab Terminal Project
 
-Ammar Hassan, FA21-BSE-115, Section B
-Course: Automated Software Testing (CSE482), Ms. Yella Mehroze
+Name: Ammar Hassan
+Registration No: FA21-BSE-115
+Section: B
+Submitted to: Ms. Yella Mehroze
 
-| Part | Folder | What it is |
-|---|---|---|
-| A | [part-a-cucumber](part-a-cucumber) | Cucumber BDD tests for a Java shopping cart (Maven, Cucumber 7, JUnit 5) |
-| B | [part-b-cypress](part-b-cypress) | Cypress end to end tests for saucedemo.com (Task 1 and Task 2) |
-| C | [part-c-dvwa-sqli](part-c-dvwa-sqli) | DVWA SQL Injection at High security: queries, dump, cracking and answers |
+- Part A (part-a-cucumber): Cucumber BDD tests for a Java shopping cart
+- Part B (part-b-cypress): Cypress end to end tests for saucedemo.com
+- Part C (part-c-dvwa-sqli): SQL Injection on DVWA at High security
 
-Each folder has its own README with the setup, the run commands and the screenshots.
+Each folder has its own README with the setup, run commands and screenshots.
 
-Quick start:
+Run Part A:
 
 ```
 cd part-a-cucumber
 mvn test
+```
 
-cd ../part-b-cypress
+Run Part B:
+
+```
+cd part-b-cypress
 npm install
 npm test
 ```

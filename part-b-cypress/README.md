@@ -1,80 +1,46 @@
 # Part B: Cypress End to End Testing
 
-Cypress tests for **https://www.saucedemo.com** (a demo shopping site with a login page, products, cart and checkout).
+Cypress tests for https://www.saucedemo.com (a demo shopping site with login, products, cart and checkout).
 
-Versions I used: Node 24, Cypress 16.6.0.
+Versions used: Node 24, Cypress 16.6.0.
 
 ## How to run
 
-1. Install Node.js (it comes with npm).
-2. Open a terminal in the `part-b-cypress` folder and install the packages:
-
-```
-npm install
-```
-
+1. Install Node.js (npm comes with it).
+2. Open a terminal in the `part-b-cypress` folder and run `npm install`.
 3. Run the tests:
 
-| Command | What it runs |
-|---|---|
-| `npm test` | All tests (Task 1 and Task 2) in headless mode |
-| `npm run test:task1` | Only the Task 1 tests |
-| `npm run test:task2` | Only the Task 2 tests |
-| `npm run open` | Opens the Cypress app so the tests can be watched in the browser |
+```
+npm test              (all tests, headless)
+npm run test:task1    (Task 1 only)
+npm run test:task2    (Task 2 only)
+npm run open          (opens the Cypress app)
+```
 
 The base URL is set in `cypress.config.js`, so the tests use `cy.visit('/')`.
 
-## Folder structure
-
-```
-cypress/
-  e2e/
-    task1/
-      login.cy.js
-      navigation.cy.js
-      form.cy.js
-    task2/
-      assertions.cy.js
-      alias-and-command.cy.js
-  support/
-    commands.js
-    e2e.js
-cypress.config.js
-screenshots/
-```
-
 ## Task 1: UI test suite
 
-| Test | File | What it checks |
-|---|---|---|
-| Login Test 1 | `login.cy.js` | Valid username and password open the products page (URL has `/inventory.html`, title is "Products") |
-| Login Test 2 | `login.cy.js` | Wrong password shows the error "Username and password do not match" |
-| Login Test 3 | `login.cy.js` | Empty fields show "Username is required" |
-| Navigation Test 1 | `navigation.cy.js` | The cart link opens the cart page (URL has `/cart.html`, title is "Your Cart") |
-| Navigation Test 2 | `navigation.cy.js` | Products page, then a product details page, checking the heading of each |
-| Form Test 1 | `form.cy.js` | Fills the checkout form, submits it and checks "Thank you for your order!" |
+Files are in `cypress/e2e/task1`:
 
-Every test uses `cy.visit()`, `cy.get()` and `.should()`.
+- login.cy.js: Login Test 1 (valid login opens the Products page), Login Test 2 (wrong password shows an error), Login Test 3 (empty fields show "Username is required")
+- navigation.cy.js: Navigation Test 1 (cart link opens Your Cart), Navigation Test 2 (products page, then a product details page)
+- form.cy.js: Form Test 1 (fills the checkout form and checks "Thank you for your order!")
 
 ## Task 2: Assertions, aliases and custom commands
 
-| Exercise | Where |
-|---|---|
-| `be.visible` on the login button | `assertions.cy.js` |
-| `have.text` on the logo ("Swag Labs") | `assertions.cy.js` |
-| `have.attr` on the password field placeholder | `assertions.cy.js` |
-| Negative assertion: the error message does not exist before login (`not.exist`) | `assertions.cy.js` |
-| Alias: the username field saved with `.as('usernameField')` and used again with `cy.get('@usernameField')` | `alias-and-command.cy.js` |
-| Custom command `cy.login(username, password)` in `cypress/support/commands.js` | used in `alias-and-command.cy.js` |
-| `beforeEach()` that runs `cy.visit('/')` before every test | both Task 2 files |
+Files are in `cypress/e2e/task2`:
 
-Run Task 2 with `npm run test:task2`.
+- assertions.cy.js: be.visible, have.text, have.attr and a negative assertion with not.exist
+- alias-and-command.cy.js: an alias with `.as('usernameField')` and the custom command `cy.login(username, password)`
 
-### What I found difficult
+The custom command is in `cypress/support/commands.js`. Both files use `beforeEach()` to visit the login page.
+
+## What I found difficult
 
 The hardest part was Navigation Test 2. My first version logged in and then used `cy.visit('/cart.html')`, but Cypress failed with a 404 error. I found out that saucedemo is a single page app, so pages like the cart are only created inside the app and do not exist on the server. I solved it by moving between the pages with the links in the app, for example clicking a product name to open its details page, and using `cy.visit()` only for the first page. After this change all six Task 1 tests passed.
 
 ## Screenshots
 
-1. `screenshots/1-task1-tests-passing.png`: Task 1, 6 of 6 passing
-2. `screenshots/2-task2-tests-passing.png`: Task 2, 6 of 6 passing
+1. screenshots/1-task1-tests-passing.png: Task 1, 6 of 6 passing
+2. screenshots/2-task2-tests-passing.png: Task 2, 6 of 6 passing
